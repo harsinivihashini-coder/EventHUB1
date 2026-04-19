@@ -12,9 +12,13 @@ const pool = process.env.DATABASE_URL
       ssl: false,
     });
 
-pool.connect((err) => {
+pool.on('error', (err) => {
+  console.error('Unexpected DB error:', err.message);
+});
+
+pool.connect((err, client, release) => {
   if (err) console.error('Database connection error:', err.message);
-  else console.log('Connected to PostgreSQL');
+  else { console.log('Connected to PostgreSQL'); release(); }
 });
 
 module.exports = pool;
